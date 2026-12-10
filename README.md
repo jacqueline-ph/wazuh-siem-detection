@@ -25,6 +25,23 @@ Wazuh (SIEM) · Ubuntu · Windows · Kali Linux · Hydra · MITRE ATT&CK · Wind
 ![Wazuh — hidden admin account creation & group change](wazuh-hidden-admin-alerts.png)
 ![Wazuh — "The audit log was cleared" detection](wazuh-log-cleared-alert.png)
 
+## Detection Engineering — Custom Rule
+The Windows log-clearing event fired at only **level 5**. I wrote a custom Wazuh rule to raise it to **level 14** (critical) and map it to MITRE **T1070.001**:
+
+```xml
+<group name="local,windows,">
+  <rule id="100100" level="14">
+    <if_sid>63103</if_sid>
+    <description>Critical: Windows Security audit log was cleared - possible anti-forensics</description>
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+  </rule>
+</group>
+```
+
+Deployed in `/var/ossec/etc/rules/local_rules.xml` and validated with `wazuh-logtest`.
+
 ## Full Report
 See [siem-wazuh-report.pdf](siem-wazuh-report.pdf) for full documentation.
 
